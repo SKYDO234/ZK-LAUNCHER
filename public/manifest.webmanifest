@@ -1,0 +1,19 @@
+{
+  "name": "ZK Launcher",
+  "short_name": "ZK Launcher",
+  "description": "Your Minecraft worlds, installations, and servers in one place.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#10120f",
+  "theme_color": "#111410",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
