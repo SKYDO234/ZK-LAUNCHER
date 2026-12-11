@@ -33,6 +33,25 @@ project(':app_mojo').afterEvaluate { mojoProject ->
     mojoAndroid.defaultConfig.resValue 'string', 'app_short_name', 'ZK Launcher'
     mojoAndroid.defaultConfig.resValue 'string', 'group_id', 'com.zklauncher'
 
+    // Ship the upstream LGPL license and attribution in the APK's assets while
+    // keeping the pinned MojoLauncher submodule itself untouched.
+    def mojoLicenseAssets = new File(mojoProject.buildDir, 'generated/mojo-license-assets')
+    mojoAndroid.sourceSets.main.assets.srcDir(mojoLicenseAssets)
+    def copyMojoLicense = mojoProject.tasks.register('copyMojoLauncherLicense', Copy) {
+        from(new File(rootProject.projectDir, 'mojo-source/LICENSE')) {
+            rename { 'LICENSE-MojoLauncher-LGPL-3.0.txt' }
+        }
+        from(new File(rootProject.projectDir, 'MOJO-LAUNCHER-NOTICE.txt')) {
+            rename { 'NOTICE-MojoLauncher.txt' }
+        }
+        into new File(mojoLicenseAssets, 'licenses')
+    }
+    mojoProject.tasks.configureEach { task ->
+        if (task.name.toLowerCase().startsWith('merge') && task.name.toLowerCase().endsWith('assets')) {
+            task.dependsOn(copyMojoLicense)
+        }
+    }
+
     def requestedVersionName = rootProject.findProperty('androidVersionName')
     def requestedVersionCode = rootProject.findProperty('androidVersionCode')
     if (requestedVersionName != null) mojoAndroid.defaultConfig.versionName = requestedVersionName.toString()

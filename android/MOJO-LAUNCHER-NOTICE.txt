@@ -1,0 +1,7 @@
+ZK Launcher for Android includes source from MojoLauncher.
+
+Upstream project: https://github.com/MojoLauncher/MojoLauncher
+Pinned source commit: a75d89545f2ef9e79f4e410734477ab21565c9fc (v3_openjdk)
+License: GNU Lesser General Public License, version 3.0 (LGPL-3.0)
+
+The corresponding source used to build this application is available in the ZK Launcher repository at android/mojo-source, including its recursively pinned native submodules. The full license text is in LICENSE-MojoLauncher-LGPL-3.0.txt in this APK's assets/licenses directory.

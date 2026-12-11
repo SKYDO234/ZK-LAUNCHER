@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - arena/c2a59f9a-zk-launcher
+    paths:
+      - '.github/workflows/android-apk.yml'
+      - 'android/**'
+      - 'package*.json'
+      - 'scripts/build-apk.mjs'
   workflow_dispatch:
 
 permissions:
@@ -58,4 +63,4 @@ jobs:
           name: zk-launcher-mojo-runtime-apk
           path: artifacts/android/zk-launcher-*-mojo-debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
