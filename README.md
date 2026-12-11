@@ -35,16 +35,18 @@ Worlds shown in the desktop build are read from the selected profile’s actual 
 
 ## Build an Android APK
 
-The Android target wraps the production React UI in a Capacitor WebView and packages the web assets locally. It is a **library-preview APK only**: this repository revision does not include a native Android Minecraft Java runtime, Microsoft sign-in bridge, native profile/save integration, or playable game launch. The UI’s local sample data should not be treated as installed Minecraft profiles or real saves.
+The current Android app wraps the React library UI in a Capacitor WebView. It is **not yet a playable Minecraft Java launcher**: no Android-native Java/OpenGL runtime, Android Microsoft account flow, real native profile/save integration, or actual Android game launch is implemented. The desktop Electron runtime cannot be reused inside the Android WebView. See [Android production readiness](docs/ANDROID_PRODUCTION_READINESS.md) for the custom-runtime milestones and release gates.
 
-To build an installable, debug-signed APK locally, use Node.js 22, JDK 21, Android SDK Platform 36, and Android Build Tools 36.0.0:
+To build the installable, debug-signed preview APK locally, use Node.js 22, JDK 21, Android SDK Platform 36, and Android Build Tools 36.0.0:
 
 ```bash
 npm ci --ignore-scripts
 npm run build:apk
 ```
 
-The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. `npm run android:sync` rebuilds the web assets and syncs them into the native project; `npm run android:open` opens the project in Android Studio. The debug APK is for testing, not a production release. A GitHub Actions workflow named **Android APK** also builds it and uploads a 14-day `zk-launcher-debug-apk` artifact when this branch is pushed.
+The preview APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. `npm run android:sync` rebuilds the web assets and syncs them into the native project; `npm run android:open` opens the project in Android Studio. The **Android APK** GitHub Actions workflow uploads a 14-day debug artifact when this branch is pushed.
+
+The **Android Signed Release Candidate** workflow is a manual, signed APK and Play-compatible AAB packaging path. After it is merged into the repository’s default branch, configure the protected upload-keystore secrets and run it with a semantic version and increasing Android version code. It does not publish to Google Play, and its outputs are not production game-launcher releases until the custom Android runtime and other readiness gates in the linked document are complete.
 
 ## Data and security
 

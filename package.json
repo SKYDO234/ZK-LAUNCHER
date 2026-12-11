@@ -13,6 +13,7 @@
     "build": "vite build",
     "android:sync": "npm run build && cap sync android",
     "build:apk": "npm run android:sync && node scripts/build-apk.mjs",
+    "build:android:release": "npm run android:sync && node scripts/build-android-release.mjs",
     "android:open": "cap open android",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test"

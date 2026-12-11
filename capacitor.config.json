@@ -3,7 +3,7 @@
   "appName": "ZK Launcher",
   "webDir": "dist",
   "backgroundColor": "#10120f",
-  "loggingBehavior": "debug",
+  "loggingBehavior": "production",
   "android": {
     "backgroundColor": "#10120f",
     "minWebViewVersion": 60
