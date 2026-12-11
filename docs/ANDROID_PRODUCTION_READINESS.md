@@ -23,7 +23,7 @@ npm ci --ignore-scripts
 npm run build:apk
 ```
 
-The installable debug APK is copied to `artifacts/android/zk-launcher-<version>-mojo-debug.apk`. It is signed with the upstream debug key, intended for sideload testing, and is **not** a uniquely signed production release. `.github/workflows/android-apk.yml` builds this same runtime variant and uploads a 14-day Actions artifact.
+The installable debug APK is copied to `artifacts/android/zk-launcher-<version>-mojo-debug.apk`. It is signed with the upstream debug key, intended for sideload testing, and is **not** a uniquely signed production release. `.github/workflows/android-apk.yml` builds this same runtime variant and uploads a 90-day Actions artifact.
 
 `.github/workflows/android-release.yml` is the manual signed packaging path. It creates a Mojo full-runtime APK and Play-compatible AAB when the protected keystore secrets are configured. It does not publish to Google Play. Required repository Actions secrets are `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`; never commit or send signing material in chat.
 

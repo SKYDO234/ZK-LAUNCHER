@@ -45,7 +45,7 @@ npm ci --ignore-scripts
 npm run build:apk
 ```
 
-The installable debug APK is copied to `artifacts/android/zk-launcher-<version>-mojo-debug.apk`. It is signed with the upstream debug key for sideload testing, not a unique production key. The **Android APK** GitHub Actions workflow builds the same full-runtime variant and uploads a 14-day artifact. Minecraft game files are downloaded after sign-in; users need an account that owns Minecraft: Java Edition.
+The installable debug APK is copied to `artifacts/android/zk-launcher-<version>-mojo-debug.apk`. It is signed with the upstream debug key for sideload testing, not a unique production key. The **Android APK** GitHub Actions workflow builds the same full-runtime variant and uploads a 90-day artifact. Minecraft game files are downloaded after sign-in; users need an account that owns Minecraft: Java Edition.
 
 The **MojoLauncher Runtime Release** workflow is a manual, signed APK and Play-compatible AAB packaging path. It requires the protected upload-keystore secrets listed in [Android production readiness](docs/ANDROID_PRODUCTION_READINESS.md), takes a semantic version and increasing Android version code, and does not publish to Google Play. Do not treat a successful build as proof of device compatibility: first-run authentication, downloads, rendering, controls, and gameplay still need physical-device testing.
 
