@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - arena/c2a59f9a-zk-launcher
+      - arena/fb9d6163-zk-launcher
     paths:
       - '.github/workflows/android-apk.yml'
       - 'android/**'
@@ -74,3 +75,35 @@ jobs:
           path: artifacts/android/zk-launcher-*-mojo-debug.apk
           if-no-files-found: error
           retention-days: 90
+
+
+  publish-public-debug-apk:
+    name: Publish public APK download
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-public-apk]')
+    needs: build-debug-apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download the verified APK artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: zk-launcher-mojo-runtime-apk
+          path: artifact
+
+      - name: Publish public debug APK prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$(find artifact -maxdepth 1 -type f -name '*-mojo-debug.apk' -print -quit)"
+          test -n "$apk" && test -s "$apk"
+          tag="zk-launcher-mojo-debug-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" "$apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "ZK Launcher Mojo runtime debug build ${GITHUB_RUN_NUMBER}" \
+            --notes "Debug-signed sideload build for testing. Not a production-signed release; physical-device gameplay testing has not been performed. MojoLauncher source and LGPL-3.0 license are included in the repository and APK notices." \
+            --prerelease
