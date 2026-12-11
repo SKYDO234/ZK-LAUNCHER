@@ -33,6 +33,19 @@ The desktop flow requires a machine that can install/run Electron and has networ
 
 Worlds shown in the desktop build are read from the selected profile’s actual `saves` directory. Use the saves-folder action to add or back up saves; create new worlds in Minecraft itself. The browser build continues to use local sample data for its library preview.
 
+## Build an Android APK
+
+The Android target wraps the production React UI in a Capacitor WebView and packages the web assets locally. It is a **library-preview APK only**: this repository revision does not include a native Android Minecraft Java runtime, Microsoft sign-in bridge, native profile/save integration, or playable game launch. The UI’s local sample data should not be treated as installed Minecraft profiles or real saves.
+
+To build an installable, debug-signed APK locally, use Node.js 22, JDK 21, Android SDK Platform 36, and Android Build Tools 36.0.0:
+
+```bash
+npm ci --ignore-scripts
+npm run build:apk
+```
+
+The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. `npm run android:sync` rebuilds the web assets and syncs them into the native project; `npm run android:open` opens the project in Android Studio. The debug APK is for testing, not a production release. A GitHub Actions workflow named **Android APK** also builds it and uploads a 14-day `zk-launcher-debug-apk` artifact when this branch is pushed.
+
 ## Data and security
 
 - Minecraft profile files are stored under Electron’s application data directory at `minecraft/profiles/<profile-id>`; Mojang Java runtimes are stored under `runtimes/`.

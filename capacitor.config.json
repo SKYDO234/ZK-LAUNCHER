@@ -1,0 +1,11 @@
+{
+  "appId": "com.zklauncher.mobile",
+  "appName": "ZK Launcher",
+  "webDir": "dist",
+  "backgroundColor": "#10120f",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#10120f",
+    "minWebViewVersion": 60
+  }
+}
