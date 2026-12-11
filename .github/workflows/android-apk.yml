@@ -57,6 +57,16 @@ jobs:
           fi
           exit "$status"
 
+      - name: Verify APK package and Mojo license assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="android/mojo-source/app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk"
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | grep -F "package: name='com.zklauncher.mobile.debug'"
+          unzip -Z1 "$apk" | grep -Fx 'assets/licenses/LICENSE-MojoLauncher-LGPL-3.0.txt'
+          unzip -Z1 "$apk" | grep -Fx 'assets/licenses/NOTICE-MojoLauncher.txt'
+
       - name: Upload MojoLauncher runtime APK
         uses: actions/upload-artifact@v7
         with:
