@@ -49,7 +49,7 @@ The installable debug APK is copied to `artifacts/android/zk-launcher-<version>-
 
 The **MojoLauncher Runtime Release** workflow is a manual, signed APK and Play-compatible AAB packaging path. It requires the protected upload-keystore secrets listed in [Android production readiness](docs/ANDROID_PRODUCTION_READINESS.md), takes a semantic version and increasing Android version code, and does not publish to Google Play. Do not treat a successful build as proof of device compatibility: first-run authentication, downloads, rendering, controls, and gameplay still need physical-device testing.
 
-`npm run android:sync` and `npm run android:open` remain available for the separate Capacitor web-library shell; they are not used to build the Mojo runtime APK. See [Android production readiness](docs/ANDROID_PRODUCTION_READINESS.md) and [Android third-party notices](docs/ANDROID_THIRD_PARTY_NOTICES.md) for verification and license details.
+`npm run android:sync` prepares the separate Capacitor web-library shell and is run by the APK scripts so the shared Gradle project has its generated configuration; the final APK is built from MojoLauncher’s native module, not the React WebView. `npm run android:open` opens the Android project in Android Studio. See [Android production readiness](docs/ANDROID_PRODUCTION_READINESS.md) and [Android third-party notices](docs/ANDROID_THIRD_PARTY_NOTICES.md) for verification and license details.
 
 ## Data and security
 
