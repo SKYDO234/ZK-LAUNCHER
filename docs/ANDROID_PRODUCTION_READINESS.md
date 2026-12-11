@@ -6,7 +6,7 @@ The Android APK now uses the native MojoLauncher Android application and runtime
 
 The MojoLauncher app provides the Android launcher, Microsoft account flow, Java/runtime setup, Minecraft version installation, graphics/input runtime and game activity. Minecraft game files and account credentials are not bundled: users must sign in with an account that owns Minecraft: Java Edition and download game content through the launcher. The Android app uses MojoLauncher’s native interface; the separate React library UI remains available to the web and desktop builds, not as the Android game-launch surface.
 
-**Build verification:** the full-runtime debug APK build passed in [GitHub Actions run 48804113968](https://github.com/SKYDO234/ZK-LAUNCHER/actions/runs/48804113968) for commit `c513c1748d0188b9902359634dd1592ff6296e60`. It uploaded the `zk-launcher-mojo-runtime-apk` artifact. No physical-device gameplay smoke test has been performed; a CI build proves packaging/compilation only, not login, game download, rendering, controls, or gameplay on a particular device.
+**Build verification:** the full-runtime debug APK build passed in [GitHub Actions run 48805120142](https://github.com/SKYDO234/ZK-LAUNCHER/actions/runs/48805120142) for commit `fb5a55c8cb77021a5750de7417d313d136b17d74`. It uploaded the `zk-launcher-mojo-runtime-apk` artifact with the MojoLauncher license/attribution assets. No physical-device gameplay smoke test has been performed; a CI build proves packaging/compilation only, not login, game download, rendering, controls, or gameplay on a particular device.
 
 ## Build and artifacts
 
