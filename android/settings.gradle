@@ -1,0 +1,35 @@
+pluginManagement {
+    repositories {
+        google()
+        gradlePluginPortal()
+        mavenCentral()
+    }
+    resolutionStrategy {
+        eachPlugin {
+            // Capacitor 8 requires AGP 8.13; MojoLauncher currently requests 8.11.1.
+            // Keep the entire Android build on the root AGP version.
+            if (requested.id.id in ['com.android.application', 'com.android.library']) {
+                useVersion('8.13.0')
+            }
+        }
+    }
+}
+
+include ':app'
+include ':capacitor-cordova-android-plugins'
+project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
+
+apply from: 'capacitor.settings.gradle'
+
+// MojoLauncher Android runtime and its build-time Java components.
+include ':app_mojo', ':forge_installer', ':NoBlocklist'
+include ':glfw:jni_bindings', ':mojoexec:jni_bindings', ':sdl:jni_bindings'
+project(':app_mojo').projectDir = file('mojo-source/app_mojo')
+project(':forge_installer').projectDir = file('mojo-source/forge_installer')
+project(':NoBlocklist').projectDir = file('mojo-source/NoBlocklist')
+project(':glfw').projectDir = file('mojo-source/glfw')
+project(':glfw:jni_bindings').projectDir = file('mojo-source/glfw/jni_bindings')
+project(':mojoexec').projectDir = file('mojo-source/mojoexec')
+project(':mojoexec:jni_bindings').projectDir = file('mojo-source/mojoexec/jni_bindings')
+project(':sdl').projectDir = file('mojo-source/sdl')
+project(':sdl:jni_bindings').projectDir = file('mojo-source/sdl/jni_bindings')

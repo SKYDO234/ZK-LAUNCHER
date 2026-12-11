@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import {
   ArrowDownRight,
   ArrowRight,
@@ -137,6 +138,7 @@ function getDateLabel() {
 }
 
 function App() {
+  const androidShell = Capacitor.getPlatform() === 'android';
   const [page, setPage] = useState('home');
   const [runtime, setRuntime] = useState(null);
   const [account, setAccount] = useState(null);
@@ -194,6 +196,26 @@ function App() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  useEffect(() => {
+    window.__zkLauncherHandleBack = () => {
+      if (modal || searchOpen || notificationsOpen || profileOpen || mobileMenuOpen) {
+        setModal(null);
+        setSearchOpen(false);
+        setNotificationsOpen(false);
+        setProfileOpen(false);
+        setMobileMenuOpen(false);
+        return true;
+      }
+      if (page !== 'home') {
+        setPage('home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return true;
+      }
+      return false;
+    };
+    return () => { delete window.__zkLauncherHandleBack; };
+  }, [modal, searchOpen, notificationsOpen, profileOpen, mobileMenuOpen, page]);
 
   useEffect(() => () => {
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
@@ -348,7 +370,7 @@ function App() {
 
   const handleSignIn = async () => {
     if (!window.zkRuntime) {
-      notify('Microsoft sign-in is available in the desktop launcher build.', 'neutral');
+      notify(androidShell ? 'Microsoft sign-in is not connected in this Android library APK.' : 'Microsoft sign-in is available in the desktop launcher build.', 'neutral');
       return null;
     }
     setAuthBusy(true);
@@ -465,6 +487,7 @@ function App() {
           notify={notify}
         />
         <main className="page-content">
+          {androidShell && <div className="android-shell-notice" role="note"><span className="android-shell-notice-mark"><Monitor size={14} /></span><span><strong>Android APK · launcher library preview</strong><small>This build does not include the Minecraft Java runtime or native game launch.</small></span></div>}
           {page === 'home' && (
             <HomePage
               displayName={account?.name || 'Explorer'}
@@ -548,8 +571,8 @@ function App() {
           {page === 'settings' && <SettingsPage settings={settings} runtime={runtime} updateSetting={updateSetting} notify={notify} onOpenGameFolder={openGameFolder} />}
         </main>
         <footer className="app-footer">
-          <span><span className="footer-status-dot" /> {runtime?.desktopAvailable ? 'Desktop runtime connected' : 'Library mode · install the desktop app to play'}</span>
-          <span>ZK Launcher <span className="footer-divider">/</span> {runtime?.desktopAvailable ? 'Desktop build' : 'Web app'} <span className="footer-version">0.1.0</span></span>
+          <span><span className="footer-status-dot" /> {androidShell ? 'Android APK · library preview only' : runtime?.desktopAvailable ? 'Desktop runtime connected' : 'Library mode · install the desktop app to play'}</span>
+          <span>ZK Launcher <span className="footer-divider">/</span> {androidShell ? 'Android APK' : runtime?.desktopAvailable ? 'Desktop build' : 'Web app'} <span className="footer-version">0.1.0</span></span>
         </footer>
       </div>
       <MobileNav activePage={page} onNavigate={navigate} />
@@ -560,7 +583,7 @@ function App() {
           {modal.type === 'installation' && <InstallationForm item={modal.item} defaultRam={settings.memory} versions={versions} versionsLoading={versionsLoading} versionsError={versionsError} runtimeAvailable={Boolean(runtime?.desktopAvailable)} onCancel={() => setModal(null)} onSave={saveInstallation} />}
           {modal.type === 'world' && <WorldForm item={modal.item} onCancel={() => setModal(null)} onSave={saveWorld} />}
           {modal.type === 'server' && <ServerForm item={modal.item} onCancel={() => setModal(null)} onSave={saveServer} />}
-          {modal.type === 'launch' && <LaunchDialog modal={modal} onClose={() => setModal(null)} onNavigate={navigate} runtime={runtime} account={account} authBusy={authBusy} onSignIn={handleSignIn} onLaunchGame={startNativeGame} isLaunching={nativeLaunchActive} progress={nativeProgress} launchError={nativeLaunchError} />}
+          {modal.type === 'launch' && <LaunchDialog modal={modal} onClose={() => setModal(null)} onNavigate={navigate} runtime={runtime} androidShell={androidShell} account={account} authBusy={authBusy} onSignIn={handleSignIn} onLaunchGame={startNativeGame} isLaunching={nativeLaunchActive} progress={nativeProgress} launchError={nativeLaunchError} />}
           {modal.type === 'help' && <HelpDialog onClose={() => setModal(null)} onNavigate={navigate} />}
           {modal.type === 'article' && <ArticleDialog article={modal.article} onClose={() => setModal(null)} />}
         </ModalLayer>
@@ -1044,7 +1067,7 @@ function ServerForm({ item, onCancel, onSave }) {
   return <form onSubmit={submit}><ModalHeader eyebrow="YOUR MULTIPLAYER LIST" title={item ? 'Edit server' : 'Add a server'} description="Save a community address to find it again later." onClose={onCancel} /><div className="form-body"><label className="form-field"><span>SERVER NAME</span><input autoFocus value={name} onChange={(event) => { setName(event.target.value); setError(''); }} placeholder="e.g. Friends’ survival server" maxLength={40} /></label><label className="form-field"><span>SERVER ADDRESS</span><input value={address} onChange={(event) => { setAddress(event.target.value); setError(''); }} placeholder="play.example.net" /></label><label className="form-field"><span>GAME VERSION</span><select value={version} onChange={(event) => setVersion(event.target.value)}><option>1.21.x</option><option>1.20.x</option><option>1.19.x</option><option>Any version</option></select></label>{error && <div className="form-error"><X size={13} /> {error}</div>}<div className="form-info-box"><ShieldCheck size={16} /><span>Only add addresses from people or communities you trust.</span></div></div><div className="modal-footer"><button type="button" className="button-quiet" onClick={onCancel}>Cancel</button><button type="submit" className="button-primary"><Plus size={15} /> {item ? 'Save server' : 'Add server'}</button></div></form>;
 }
 
-function LaunchDialog({ modal, onClose, onNavigate, runtime, account, authBusy, onSignIn, onLaunchGame, isLaunching, progress, launchError }) {
+function LaunchDialog({ modal, onClose, onNavigate, runtime, androidShell, account, authBusy, onSignIn, onLaunchGame, isLaunching, progress, launchError }) {
   const targetName = modal.server?.name ? `Join ${modal.server.name}` : modal.world?.name ? `Open “${modal.world.name}”` : 'Start Minecraft';
   const destination = modal.server
     ? `Minecraft will connect directly to ${modal.server.name}.`
@@ -1056,7 +1079,7 @@ function LaunchDialog({ modal, onClose, onNavigate, runtime, account, authBusy, 
     : runtime?.desktopAvailable ? 'A matching Java runtime installs automatically' : 'Desktop app required';
   const canLaunch = Boolean(runtime?.desktopAvailable && account && !isLaunching);
   const startGame = () => onLaunchGame({ installation: modal.installation, world: modal.world, server: modal.server });
-  return <div className="launch-dialog"><ModalHeader eyebrow="READY WHEN YOU ARE" title="Launch Minecraft" description={destination} onClose={onClose} /><div className="launch-profile-summary"><div className="launch-profile-icon">{modal.server ? <Globe size={20} /> : <Blocks size={20} />}</div><div><strong>{modal.installation?.name || 'Minecraft profile'}</strong><small>Minecraft {modal.installation?.version || '1.21.4'} <i>·</i> {modal.installation?.loader || 'Vanilla'} <i>·</i> {modal.installation?.ram || 4} GB RAM</small></div><span className="launch-ready-pill"><span /> PROFILE READY</span></div>{modal.server && <div className="launch-server-address"><span>SERVER ADDRESS</span><strong>{modal.server.address}</strong></div>}<div className="launch-checklist"><div className="launch-check-row"><span className="launch-check-icon">{account ? <Check size={13} /> : <UserRound size={13} />}</span><span>Microsoft account</span><strong className={account ? '' : 'runtime-missing'}>{account ? account.name : runtime?.desktopAvailable ? 'SIGN IN REQUIRED' : 'DESKTOP ONLY'}</strong></div><div className="launch-check-row"><span className="launch-check-icon"><Download size={13} /></span><span>Minecraft files</span><strong>INSTALL ON FIRST LAUNCH</strong></div><div className="launch-check-row"><span className={cx('launch-check-icon', !runtime?.desktopAvailable && 'is-loading')}>{runtime?.desktopAvailable ? <Monitor size={13} /> : <LoaderCircle size={14} />}</span><span>Java game runtime</span><strong className={runtime?.desktopAvailable ? 'checking-text' : 'runtime-missing'}>{javaStatus.toUpperCase()}</strong></div></div>{isLaunching && <div className="launch-progress-card"><div><LoaderCircle size={15} /><span>{progress?.message || 'Preparing Minecraft…'}</span><strong>{Math.max(1, Math.min(99, progress?.percent || 1))}%</strong></div><div className="launch-progress-track"><span style={{ width: `${Math.max(1, Math.min(99, progress?.percent || 1))}%` }} /></div></div>}{launchError && <div className="form-error launch-error"><X size={14} /> <span>{launchError}</span></div>}<div className="launch-runtime-note"><span className="runtime-note-icon"><InfoIcon /></span><p>{runtime?.desktopAvailable ? 'Missing game files are downloaded from Mojang. If needed, a compatible Mojang Java runtime is installed locally before launch.' : 'The responsive web app can manage your launcher library on phones and tablets, but Java Edition itself needs the desktop runtime. The Android game runtime is not included in this web build.'}</p></div><div className="modal-footer launch-modal-footer"><button type="button" className="button-quiet" onClick={() => { onClose(); onNavigate('installations'); }}>View installation</button>{runtime?.desktopAvailable && !account ? <button type="button" className="button-primary" disabled={authBusy} onClick={onSignIn}><KeyRound size={14} /> {authBusy ? 'Opening sign-in…' : 'Sign in with Microsoft'}</button> : runtime?.desktopAvailable ? <button type="button" className="button-primary" disabled={!canLaunch} onClick={startGame}>{isLaunching ? <LoaderCircle size={14} className="spin" /> : <Play size={14} fill="currentColor" />} {isLaunching ? 'Preparing game…' : targetName}</button> : <button type="button" className="button-primary" onClick={onClose}><Check size={14} /> Got it</button>}</div></div>;
+  return <div className="launch-dialog"><ModalHeader eyebrow="READY WHEN YOU ARE" title="Launch Minecraft" description={destination} onClose={onClose} /><div className="launch-profile-summary"><div className="launch-profile-icon">{modal.server ? <Globe size={20} /> : <Blocks size={20} />}</div><div><strong>{modal.installation?.name || 'Minecraft profile'}</strong><small>Minecraft {modal.installation?.version || '1.21.4'} <i>·</i> {modal.installation?.loader || 'Vanilla'} <i>·</i> {modal.installation?.ram || 4} GB RAM</small></div><span className="launch-ready-pill"><span /> PROFILE READY</span></div>{modal.server && <div className="launch-server-address"><span>SERVER ADDRESS</span><strong>{modal.server.address}</strong></div>}<div className="launch-checklist"><div className="launch-check-row"><span className="launch-check-icon">{account ? <Check size={13} /> : <UserRound size={13} />}</span><span>Microsoft account</span><strong className={account ? '' : 'runtime-missing'}>{account ? account.name : runtime?.desktopAvailable ? 'SIGN IN REQUIRED' : 'DESKTOP ONLY'}</strong></div><div className="launch-check-row"><span className="launch-check-icon"><Download size={13} /></span><span>Minecraft files</span><strong>INSTALL ON FIRST LAUNCH</strong></div><div className="launch-check-row"><span className={cx('launch-check-icon', !runtime?.desktopAvailable && 'is-loading')}>{runtime?.desktopAvailable ? <Monitor size={13} /> : <LoaderCircle size={14} />}</span><span>Java game runtime</span><strong className={runtime?.desktopAvailable ? 'checking-text' : 'runtime-missing'}>{javaStatus.toUpperCase()}</strong></div></div>{isLaunching && <div className="launch-progress-card"><div><LoaderCircle size={15} /><span>{progress?.message || 'Preparing Minecraft…'}</span><strong>{Math.max(1, Math.min(99, progress?.percent || 1))}%</strong></div><div className="launch-progress-track"><span style={{ width: `${Math.max(1, Math.min(99, progress?.percent || 1))}%` }} /></div></div>}{launchError && <div className="form-error launch-error"><X size={14} /> <span>{launchError}</span></div>}<div className="launch-runtime-note"><span className="runtime-note-icon"><InfoIcon /></span><p>{runtime?.desktopAvailable ? 'Missing game files are downloaded from Mojang. If needed, a compatible Mojang Java runtime is installed locally before launch.' : androidShell ? 'This Android APK packages the launcher library UI only. Minecraft Java gameplay needs a separate Android runtime that is not bundled.' : 'The responsive web app can manage your launcher library on phones and tablets, but Java Edition itself needs the desktop runtime. The Android game runtime is not included in this web build.'}</p></div><div className="modal-footer launch-modal-footer"><button type="button" className="button-quiet" onClick={() => { onClose(); onNavigate('installations'); }}>View installation</button>{runtime?.desktopAvailable && !account ? <button type="button" className="button-primary" disabled={authBusy} onClick={onSignIn}><KeyRound size={14} /> {authBusy ? 'Opening sign-in…' : 'Sign in with Microsoft'}</button> : runtime?.desktopAvailable ? <button type="button" className="button-primary" disabled={!canLaunch} onClick={startGame}>{isLaunching ? <LoaderCircle size={14} className="spin" /> : <Play size={14} fill="currentColor" />} {isLaunching ? 'Preparing game…' : targetName}</button> : <button type="button" className="button-primary" onClick={onClose}><Check size={14} /> Got it</button>}</div></div>;
 }
 
 function HelpDialog({ onClose, onNavigate }) {

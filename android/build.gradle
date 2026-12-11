@@ -1,0 +1,85 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.google.gms:google-services:4.4.4'
+
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+}
+
+apply from: "variables.gradle"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
+    }
+}
+
+// Rebrand and package the MojoLauncher runtime as ZK Launcher without modifying
+// the upstream LGPL source tree. Keep the native runtime entry point and all
+// upstream install/auth/game flows intact.
+project(':app_mojo').afterEvaluate { mojoProject ->
+    def mojoAndroid = mojoProject.extensions.getByName('android')
+    mojoAndroid.defaultConfig.applicationId = 'com.zklauncher.mobile'
+    mojoAndroid.defaultConfig.resValue 'string', 'app_short_name', 'ZK Launcher'
+    mojoAndroid.defaultConfig.resValue 'string', 'group_id', 'com.zklauncher'
+
+    // Ship the upstream LGPL license and attribution in the APK's assets while
+    // keeping the pinned MojoLauncher submodule itself untouched.
+    def mojoLicenseAssets = new File(mojoProject.buildDir, 'generated/mojo-license-assets')
+    mojoAndroid.sourceSets.main.assets.srcDir(mojoLicenseAssets)
+    def copyMojoLicense = mojoProject.tasks.register('copyMojoLauncherLicense', Copy) {
+        from(new File(rootProject.projectDir, 'mojo-source/LICENSE')) {
+            rename { 'LICENSE-MojoLauncher-LGPL-3.0.txt' }
+        }
+        from(new File(rootProject.projectDir, 'MOJO-LAUNCHER-NOTICE.txt')) {
+            rename { 'NOTICE-MojoLauncher.txt' }
+        }
+        into new File(mojoLicenseAssets, 'licenses')
+    }
+    mojoProject.tasks.configureEach { task ->
+        if (task.name.toLowerCase().startsWith('merge') && task.name.toLowerCase().endsWith('assets')) {
+            task.dependsOn(copyMojoLicense)
+        }
+    }
+
+    def requestedVersionName = rootProject.findProperty('androidVersionName')
+    def requestedVersionCode = rootProject.findProperty('androidVersionCode')
+    if (requestedVersionName != null) mojoAndroid.defaultConfig.versionName = requestedVersionName.toString()
+    if (requestedVersionCode != null) mojoAndroid.defaultConfig.versionCode = requestedVersionCode.toString().toInteger()
+
+    mojoAndroid.buildTypes.all { buildType ->
+        def applicationId = "${mojoAndroid.defaultConfig.applicationId}${buildType.applicationIdSuffix ?: ''}"
+        buildType.resValue 'string', 'application_package', applicationId
+        buildType.resValue 'string', 'storageProviderAuthorities', "${applicationId}.scoped.gamefolder"
+    }
+
+    def signingValues = [
+        storePath: System.getenv('ANDROID_KEYSTORE_PATH'),
+        storePassword: System.getenv('ANDROID_KEYSTORE_PASSWORD'),
+        keyAlias: System.getenv('ANDROID_KEY_ALIAS'),
+        keyPassword: System.getenv('ANDROID_KEY_PASSWORD'),
+    ]
+    if (signingValues.values().every { it }) {
+        def signingConfig = mojoAndroid.signingConfigs.findByName('zkLauncherRelease')
+            ?: mojoAndroid.signingConfigs.create('zkLauncherRelease')
+        signingConfig.storeFile = mojoProject.file(signingValues.storePath)
+        signingConfig.storePassword = signingValues.storePassword
+        signingConfig.keyAlias = signingValues.keyAlias
+        signingConfig.keyPassword = signingValues.keyPassword
+        mojoAndroid.buildTypes.getByName('release').signingConfig = signingConfig
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}
