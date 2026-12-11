@@ -32,13 +32,13 @@ if (!Number.isSafeInteger(androidVersionCode) || androidVersionCode < 1 || andro
 
 const gradleWrapper = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
 if (!existsSync(path.join(androidDir, gradleWrapper))) {
-  throw new Error('The Capacitor Android project is missing. Run `npx cap add android` first.');
+  throw new Error('The Android Gradle project is missing.');
 }
 
 const result = spawnSync(gradleWrapper, [
   '--no-daemon',
-  'assembleRelease',
-  'bundleRelease',
+  ':app_mojo:assembleFullRelease',
+  ':app_mojo:bundleFullRelease',
   `-PandroidVersionName=${androidVersionName}`,
   `-PandroidVersionCode=${androidVersionCode}`,
 ], {
@@ -52,12 +52,12 @@ if (result.status !== 0) process.exit(result.status ?? 1);
 
 const outputs = [
   {
-    source: path.join(androidDir, 'app/build/outputs/apk/release/app-release.apk'),
-    destination: `zk-launcher-${androidVersionName}-${androidVersionCode}-release.apk`,
+    source: path.join(androidDir, 'mojo-source/app_mojo/build/outputs/apk/full/release/app_mojo-full-release.apk'),
+    destination: `zk-launcher-${androidVersionName}-${androidVersionCode}-mojo-release.apk`,
   },
   {
-    source: path.join(androidDir, 'app/build/outputs/bundle/release/app-release.aab'),
-    destination: `zk-launcher-${androidVersionName}-${androidVersionCode}-play.aab`,
+    source: path.join(androidDir, 'mojo-source/app_mojo/build/outputs/bundle/fullRelease/app_mojo-full-release.aab'),
+    destination: `zk-launcher-${androidVersionName}-${androidVersionCode}-mojo-play.aab`,
   },
 ];
 const artifactDir = path.join(repository, 'artifacts', 'android');

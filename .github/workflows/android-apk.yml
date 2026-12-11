@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -32,8 +34,8 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Install Android platform and native build tools
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" "ndk;29.0.14206865"
 
       - name: Install JavaScript dependencies
         run: npm ci --ignore-scripts
@@ -41,10 +43,10 @@ jobs:
       - name: Build APK
         run: npm run build:apk
 
-      - name: Upload debug APK
+      - name: Upload MojoLauncher runtime APK
         uses: actions/upload-artifact@v7
         with:
-          name: zk-launcher-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: zk-launcher-mojo-runtime-apk
+          path: artifacts/android/zk-launcher-*-mojo-debug.apk
           if-no-files-found: error
           retention-days: 14

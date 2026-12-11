@@ -12,11 +12,11 @@
     "desktop:built": "npm run build && node desktop/run-built.cjs",
     "build": "vite build",
     "android:sync": "npm run build && cap sync android",
-    "build:apk": "npm run android:sync && node scripts/build-apk.mjs",
-    "build:android:release": "npm run android:sync && node scripts/build-android-release.mjs",
+    "build:apk": "node scripts/build-apk.mjs",
+    "build:android:release": "node scripts/build-android-release.mjs",
     "android:open": "cap open android",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test"
+    "test": "node --test tests/*.test.cjs"
   },
   "dependencies": {
     "@capacitor/android": "8.6.3",

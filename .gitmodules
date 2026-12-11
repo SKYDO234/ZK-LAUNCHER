@@ -1,0 +1,4 @@
+[submodule "mojo-runtime"]
+	path = android/mojo-source
+	url = https://github.com/MojoLauncher/MojoLauncher.git
+	branch = v3_openjdk

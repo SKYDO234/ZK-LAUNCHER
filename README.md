@@ -33,20 +33,23 @@ The desktop flow requires a machine that can install/run Electron and has networ
 
 Worlds shown in the desktop build are read from the selected profile’s actual `saves` directory. Use the saves-folder action to add or back up saves; create new worlds in Minecraft itself. The browser build continues to use local sample data for its library preview.
 
-## Build an Android APK
+## Build a MojoLauncher-based Android APK
 
-The current Android app wraps the React library UI in a Capacitor WebView. It is **not yet a playable Minecraft Java launcher**: no Android-native Java/OpenGL runtime, Android Microsoft account flow, real native profile/save integration, or actual Android game launch is implemented. The desktop Electron runtime cannot be reused inside the Android WebView. See [Android production readiness](docs/ANDROID_PRODUCTION_READINESS.md) for the custom-runtime milestones and release gates.
+The Android APK now launches the native [MojoLauncher](https://github.com/MojoLauncher/MojoLauncher) runtime instead of the Capacitor/WebView library preview. It includes MojoLauncher’s Android game launcher, Java/runtime setup, account flow, graphics/input backend, and native game activity. The React library remains the web/desktop interface; Android uses MojoLauncher’s native launcher UI.
 
-To build the installable, debug-signed preview APK locally, use Node.js 22, JDK 21, Android SDK Platform 36, and Android Build Tools 36.0.0:
+Initialize the pinned LGPL-3.0 MojoLauncher source and its native submodules, then build with Node.js 22, JDK 21, Android SDK Platform/Build Tools 36, CMake 3.22.1, and NDK `29.0.14206865`:
 
 ```bash
+git submodule update --init --recursive
 npm ci --ignore-scripts
 npm run build:apk
 ```
 
-The preview APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. `npm run android:sync` rebuilds the web assets and syncs them into the native project; `npm run android:open` opens the project in Android Studio. The **Android APK** GitHub Actions workflow uploads a 14-day debug artifact when this branch is pushed.
+The installable debug APK is copied to `artifacts/android/zk-launcher-<version>-mojo-debug.apk`. It is signed with the upstream debug key for sideload testing, not a unique production key. The **Android APK** GitHub Actions workflow builds the same full-runtime variant and uploads a 14-day artifact. Minecraft game files are downloaded after sign-in; users need an account that owns Minecraft: Java Edition.
 
-The **Android Signed Release Candidate** workflow is a manual, signed APK and Play-compatible AAB packaging path. After it is merged into the repository’s default branch, configure the protected upload-keystore secrets and run it with a semantic version and increasing Android version code. It does not publish to Google Play, and its outputs are not production game-launcher releases until the custom Android runtime and other readiness gates in the linked document are complete.
+The **MojoLauncher Runtime Release** workflow is a manual, signed APK and Play-compatible AAB packaging path. It requires the protected upload-keystore secrets listed in [Android production readiness](docs/ANDROID_PRODUCTION_READINESS.md), takes a semantic version and increasing Android version code, and does not publish to Google Play. Do not treat a successful build as proof of device compatibility: first-run authentication, downloads, rendering, controls, and gameplay still need physical-device testing.
+
+`npm run android:sync` and `npm run android:open` remain available for the separate Capacitor web-library shell; they are not used to build the Mojo runtime APK. See [Android production readiness](docs/ANDROID_PRODUCTION_READINESS.md) and [Android third-party notices](docs/ANDROID_THIRD_PARTY_NOTICES.md) for verification and license details.
 
 ## Data and security
 
@@ -57,6 +60,6 @@ The **Android Signed Release Candidate** workflow is a manual, signed APK and Pl
 
 ## Current scope
 
-The Electron runtime wires Microsoft authentication, official version discovery, Vanilla/Fabric/Quilt/Forge installation, Java runtime provisioning, multiplayer launch, and local world discovery. The mods page and some browser-only create/edit flows remain presentation/library features; selecting a mod there does not yet download a mod JAR. This repository does **not** include a native Android Java/OpenGL runtime, so the phone build is a responsive installable PWA rather than a MojoLauncher-equivalent Android game launcher. It also does not yet produce signed Windows/macOS/Linux installers.
+The Electron runtime wires Microsoft authentication, official version discovery, Vanilla/Fabric/Quilt/Forge installation, Java runtime provisioning, multiplayer launch, and local world discovery. The mods page and some browser-only create/edit flows remain presentation/library features; selecting a mod there does not yet download a mod JAR. The Android app uses the separate MojoLauncher runtime, while the browser/PWA remains a launcher-library interface and cannot run Java Edition. Signed Windows/macOS/Linux installers are not yet produced.
 
-The desktop game flow has not been exercised end-to-end in this sandbox: its Electron executable could not be downloaded in the restricted environment, and no Minecraft account or game files are available here. The React production build, desktop/preload syntax, runtime bridge handlers, world-metadata parser, and dependency audit have been checked locally. Desktop library integration uses the published `@xmcl/core`, `@xmcl/installer`, and `msmc` packages under their upstream licenses; no MojoLauncher or other reference-launcher UI/source was copied.
+The desktop game flow has not been exercised end-to-end in this sandbox: its Electron executable could not be downloaded in the restricted environment, and no Minecraft account or game files are available here. The React production build, desktop/preload syntax, runtime bridge handlers, world-metadata parser, and dependency audit have been checked locally. Desktop library integration uses the published `@xmcl/core`, `@xmcl/installer`, and `msmc` packages under their upstream licenses. The Android app separately integrates MojoLauncher source under LGPL-3.0; see the Android notices and readiness guide.

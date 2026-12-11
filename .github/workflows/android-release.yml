@@ -1,4 +1,4 @@
-name: Android Signed Release Candidate
+name: MojoLauncher Runtime Release
 
 on:
   workflow_dispatch:
@@ -19,11 +19,13 @@ permissions:
 
 jobs:
   signed-release-candidate:
-    name: Build signed APK and Play bundle
+    name: Build signed Mojo runtime APK and Play bundle
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -40,8 +42,8 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Install Android platform and native build tools
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" "ndk;29.0.14206865"
 
       - name: Install JavaScript dependencies
         run: npm ci --ignore-scripts
@@ -73,7 +75,7 @@ jobs:
       - name: Upload signed release candidates
         uses: actions/upload-artifact@v7
         with:
-          name: zk-launcher-android-${{ inputs.version_name }}-${{ inputs.version_code }}
-          path: artifacts/android/*
+          name: zk-launcher-mojo-android-${{ inputs.version_name }}-${{ inputs.version_code }}
+          path: artifacts/android/zk-launcher-${{ inputs.version_name }}-${{ inputs.version_code }}-mojo-*
           if-no-files-found: error
           retention-days: 14
